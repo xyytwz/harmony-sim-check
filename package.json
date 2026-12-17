@@ -2,6 +2,10 @@
   "name": "harmony-sim-check",
   "version": "1.0.0",
   "description": "harmony-sim-check 插件 demo（鸿蒙 SIM 插卡检测·零权限·一键登录前置判定）",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xyytwz/harmony-sim-check"
+  },
   "scripts": {
     "dev:h5": "uni",
     "build:h5": "uni build",
