@@ -1,0 +1,11 @@
+/**
+ * harmony-sim-check 对外类型定义
+ */
+
+/**
+ * 检测设备当前是否存在至少一张可用 SIM 卡（同步调用）。
+ *
+ * @return true  —— 任一卡槽已插卡；或卡槽状态完全不可查询（fail-open 放行，详见 readme「失败语义」）
+ * @return false —— 明确检测到所有已探测卡槽均未插卡
+ */
+export declare function hasActiveSim(): boolean;

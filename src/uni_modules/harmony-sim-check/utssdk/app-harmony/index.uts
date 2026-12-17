@@ -1,0 +1,46 @@
+/**
+ * harmony-sim-check —— 鸿蒙端 SIM 插卡检测（零权限）
+ *
+ * API 归属：sim 由 @kit.TelephonyKit 导出，本机 SDK 不存在 @kit.CoreTelephonyKit，
+ * 写成 CoreTelephonyKit 会直接编译失败。
+ *
+ * 权限：sim.hasSimCardSync 在 SDK 声明中标注 @since 10 且无 @permission 注解，
+ * 因此宿主应用无需声明 GET_TELEPHONY_STATE 等电话类权限。
+ * 同文件的 getSimAccountInfo 等接口才需要权限，本插件刻意不使用，以保证零权限。
+ *
+ * 失败语义（fail-open）：卡槽状态不可查询时返回 true（视为有卡）。
+ * 误判为「无卡」会让有卡用户彻底失去一键登录入口，代价远高于让无卡用户
+ * 多等一次 SDK 自身报错，因此所有不确定情况一律放行。
+ *
+ * 逐卡槽独立容错：当 slotId 超出设备实际支持的卡槽数时 hasSimCardSync 会抛
+ * 8300001。若整体 try/catch 一次，单卡设备查询 slot1 抛错就会把 slot0
+ * 已插卡的事实一并吞掉，故此处对每个卡槽单独做三态探测。
+ */
+import { sim } from '@kit.TelephonyKit';
+
+/** 卡槽状态三态：1=插卡 0=未插卡 -1=查询失败 */
+function probeSlot(slotId: number): number {
+  try {
+    return sim.hasSimCardSync(slotId) ? 1 : 0;
+  } catch (e) {
+    return -1;
+  }
+}
+
+/**
+ * 检测设备当前是否存在至少一张可用 SIM 卡。
+ * 同步调用，无权限要求，耗时在毫秒级。
+ */
+export function hasActiveSim(): boolean {
+  const slot0 = probeSlot(0);
+  const slot1 = probeSlot(1);
+  // 任一卡槽确认插卡即判定有卡
+  if (slot0 === 1 || slot1 === 1) {
+    return true;
+  }
+  // 两个卡槽都查不动：状态未知，fail-open 放行，交由 SDK 错误码兜底
+  if (slot0 === -1 && slot1 === -1) {
+    return true;
+  }
+  return false;
+}
