@@ -1,3 +1,12 @@
+## 1.1.0
+
+- 新增 `hasCellularData(): boolean`，同步检测默认网络承载是否为蜂窝数据（移动数据）
+- 覆盖「明明插了卡，一键登录仍 ~10s 超时」的场景：WiFi 抢占默认网络时运营商蜂窝网关取不到本机号，`hasActiveSim` 判不出来，需叠加本判定；推荐 `hasActiveSim() && hasCellularData()` 一起作前置闸门
+- 基于 `@ohos.net.connection` 的 `getDefaultNetSync` + `getNetCapabilitiesSync`，读 `bearerTypes` 是否含 `NetBearType.BEARER_CELLULAR`
+- 该 API 依赖 `ohos.permission.GET_NETWORK_INFO`（normal 级、system_grant，声明即装即授予、无运行期弹窗、无 ACL）；`hasActiveSim` 仍保持零权限，不用蜂窝判定则宿主无需任何权限
+- 沿用 fail-open 语义：网络能力查询异常时返回 `true` 放行，不因探测自挂错杀一键登录
+- demo 工程补充蜂窝数据判定按钮，可真机分别验证「插卡 / 移动数据」两种返回值
+
 ## 1.0.0（首发）
 
 - 新增 `hasActiveSim(): boolean`，同步检测 HarmonyOS Next 设备是否插入 SIM 卡

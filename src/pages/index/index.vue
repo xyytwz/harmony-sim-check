@@ -2,13 +2,17 @@
   <view class="page">
     <view class="card">
       <view class="title">harmony-sim-check</view>
-      <view class="subtitle">零权限 · 同步检测 SIM 插卡状态</view>
+      <view class="subtitle">一键登录前置判定 · 插卡零权限 + 蜂窝数据（需 GET_NETWORK_INFO）</view>
     </view>
 
     <view class="card">
       <view class="row">
         <text class="label">hasActiveSim()</text>
         <text class="value" :class="resultClass">{{ resultText }}</text>
+      </view>
+      <view class="row">
+        <text class="label">hasCellularData()</text>
+        <text class="value" :class="cellClass">{{ cellText }}</text>
       </view>
       <view class="row">
         <text class="label">当前端</text>
@@ -19,11 +23,15 @@
 
     <view class="card">
       <view class="hint">
-        判定语义：仅当明确探测到所有卡槽均未插卡时返回 false；卡槽状态不可查询时按
-        fail-open 返回 true，避免误判导致有卡用户失去一键登录入口。
+        判定语义：仅当明确探测到所有卡槽均未插卡时 hasActiveSim 返回 false；仅当默认网络明确非蜂窝
+        （如 WiFi 抢占）时 hasCellularData 返回 false；状态不可查询时均按 fail-open 返回 true。
       </view>
       <view class="hint">
-        真机验证建议：插卡应显示「有卡」；拔掉全部卡应显示「无卡」；双卡机型只留一张卡仍应显示「有卡」。
+        真机验证建议：插卡且只开移动数据应显示「有卡 / 蜂窝」；拔掉全部卡显示「无卡」；插卡但连 WiFi
+        让路由走 WiFi 时，蜂窝应显示「非蜂窝」——这正是一键登录会挂 ~10s 超时的场景。
+      </view>
+      <view class="hint">
+        注意：hasCellularData 需宿主在 module.json5 声明 ohos.permission.GET_NETWORK_INFO（normal 级、装即授予）。
       </view>
     </view>
   </view>
@@ -33,11 +41,12 @@
 import { ref, computed } from 'vue';
 
 // #ifdef APP-HARMONY
-import { hasActiveSim } from '@/uni_modules/harmony-sim-check';
+import { hasActiveSim, hasCellularData } from '@/uni_modules/harmony-sim-check';
 // #endif
 
 const checked = ref(false);
 const hasSim = ref(false);
+const hasCell = ref(false);
 
 const platformText = computed(() => {
   // #ifdef APP-HARMONY
@@ -70,9 +79,28 @@ const resultClass = computed(() => {
   return 'muted';
 });
 
+const cellText = computed(() => {
+  // #ifndef APP-HARMONY
+  return '本端不支持';
+  // #endif
+  // #ifdef APP-HARMONY
+  if (!checked.value) return '未检测';
+  return hasCell.value ? '蜂窝 (true)' : '非蜂窝 (false)';
+  // #endif
+});
+
+const cellClass = computed(() => {
+  // #ifdef APP-HARMONY
+  if (!checked.value) return 'muted';
+  return hasCell.value ? 'ok' : 'warn';
+  // #endif
+  return 'muted';
+});
+
 function check() {
   // #ifdef APP-HARMONY
   hasSim.value = hasActiveSim();
+  hasCell.value = hasCellularData();
   checked.value = true;
   // #endif
   // #ifndef APP-HARMONY

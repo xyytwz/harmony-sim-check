@@ -15,8 +15,19 @@
  * 逐卡槽独立容错：当 slotId 超出设备实际支持的卡槽数时 hasSimCardSync 会抛
  * 8300001。若整体 try/catch 一次，单卡设备查询 slot1 抛错就会把 slot0
  * 已插卡的事实一并吞掉，故此处对每个卡槽单独做三态探测。
+ *
+ * 关于 hasCellularData（1.1.0 起）：
+ *   一键登录取号不仅要有卡，还必须走蜂窝数据（运营商网关按蜂窝线路反查本机号）。
+ *   WiFi 开启时默认网络常是 WiFi，网关取不到号，univerify 同样静默挂到 SDK ~10s
+ *   超时——这是「明明有卡却还超时」的场景，hasActiveSim 判不出来。故补充蜂窝数据
+ *   判定。注意它依赖 @ohos.net.connection 的 getDefaultNetSync / getNetCapabilitiesSync，
+ *   这两个 API 在 SDK 中标注 @permission ohos.permission.GET_NETWORK_INFO（normal 级、
+ *   system_grant：宿主在 module.json5 声明即装即授予，无运行期弹窗、无 ACL）。
+ *   hasActiveSim 仍是零权限；只有调用 hasCellularData 才需要宿主声明该权限。
+ *   失败语义同样 fail-open：查询异常返回 true，不因探测自挂而错杀一键登录。
  */
 import { sim } from '@kit.TelephonyKit';
+import { connection } from '@kit.NetworkKit';
 
 /** 卡槽状态三态：1=插卡 0=未插卡 -1=查询失败 */
 function probeSlot(slotId: number): number {
@@ -43,4 +54,27 @@ export function hasActiveSim(): boolean {
     return true;
   }
   return false;
+}
+
+/**
+ * 检测设备当前默认网络承载是否为蜂窝数据（移动数据）。
+ * 一键登录取号依赖运营商蜂窝网关，WiFi 抢占默认网络时取不到本机号，
+ * univerify 会静默挂到 SDK ~10s 超时。建议在 hasActiveSim() 之后、login() 之前
+ * 再调本 API：返回 false 时直接分流到验证码登录，不让用户干等。
+ *
+ * 同步调用，耗时毫秒级。需要宿主声明 ohos.permission.GET_NETWORK_INFO（normal 级、
+ * system_grant，声明即装即授予、无运行期弹窗）。
+ * 失败语义 fail-open：查询异常返回 true（视为蜂窝可用），放行交由 SDK 兜底，
+ * 避免因探测自挂把有移动数据的用户错杀成「无网络」。
+ */
+export function hasCellularData(): boolean {
+  try {
+    const net: connection.NetHandle = connection.getDefaultNetSync();
+    const cap: connection.NetCapabilities = connection.getNetCapabilitiesSync(net);
+    const bearers: connection.NetBearType[] = cap.bearerTypes;
+    // NetBearType.BEARER_CELLULAR = 0；命中即默认网络走蜂窝
+    return bearers.indexOf(connection.NetBearType.BEARER_CELLULAR) >= 0;
+  } catch (e) {
+    return true;
+  }
 }

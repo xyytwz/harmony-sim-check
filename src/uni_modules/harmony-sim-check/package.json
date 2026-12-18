@@ -1,14 +1,15 @@
 {
   "id": "harmony-sim-check",
-  "displayName": "鸿蒙SIM插卡检测·零权限·一键登录前置判定",
-  "version": "1.0.0",
-  "description": "鸿蒙HarmonyOS Next检测是否插入SIM卡，纯同步零权限，无需声明电话类权限；用于一键登录前置判定，无卡时直接切验证码登录，避免univerify无卡挂死。",
+  "displayName": "鸿蒙SIM插卡+蜂窝数据检测·一键登录前置判定",
+  "version": "1.1.0",
+  "description": "鸿蒙Next一键登录前置判定：零权限查是否插卡，可选查蜂窝数据(仅需normal级权限)，无卡或WiFi抢占默认网络时秒切验证码，避免univerify挂死。",
   "keywords": [
     "sim",
     "鸿蒙",
     "HarmonyOS",
     "一键登录",
     "univerify",
+    "蜂窝",
     "零权限"
   ],
   "repository": "https://github.com/xyytwz/harmony-sim-check",
@@ -32,8 +33,8 @@
     },
     "declaration": {
       "ads": "无",
-      "data": "插件不采集、不上传任何数据；仅在本机读取 SIM 卡槽插卡状态并同步返回布尔值，不读取号码、运营商、IMSI/ICCID 等任何订阅者标识信息。",
-      "permissions": "无需申请任何系统权限。底层 sim.hasSimCardSync 在 HarmonyOS SDK 声明中标注 @since 10 且无 @permission 约束，宿主应用不必在 module.json5 声明 GET_TELEPHONY_STATE 等电话类权限，也不涉及上架审核的权限用途说明。"
+      "data": "插件不采集、不上传任何数据；hasActiveSim 仅在本机读取 SIM 卡槽插卡状态、hasCellularData 仅在本机读取默认网络承载类型，均同步返回布尔值，不读取号码、运营商、IMSI/ICCID 等任何订阅者标识信息。",
+      "permissions": "hasActiveSim 零权限（底层 sim.hasSimCardSync 标注 @since 10 且无 @permission 约束，宿主不必声明 GET_TELEPHONY_STATE 等电话类权限）。若使用新增的 hasCellularData，宿主需在 module.json5 声明 ohos.permission.GET_NETWORK_INFO——该权限为 normal 级、system_grant，声明即装即授予，无运行期弹窗、无 ACL，也不涉及敏感权限审核；不使用 hasCellularData 则宿主仍可完全零权限。"
     },
     "npmurl": "",
     "darkmode": "x",
@@ -55,7 +56,7 @@
           "vue": {
             "vue2": "x",
             "vue3": {
-              "extVersion": "1.0.0",
+              "extVersion": "1.1.0",
               "minVersion": ""
             }
           },
@@ -69,7 +70,7 @@
             "android": "x",
             "ios": "x",
             "harmony": {
-              "extVersion": "1.0.0",
+              "extVersion": "1.1.0",
               "minVersion": "12"
             }
           },

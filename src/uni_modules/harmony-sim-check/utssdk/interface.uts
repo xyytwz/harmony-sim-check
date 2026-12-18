@@ -9,3 +9,18 @@
  * @return false —— 明确检测到所有已探测卡槽均未插卡
  */
 export declare function hasActiveSim(): boolean;
+
+/**
+ * 检测设备当前默认网络承载是否为蜂窝数据（移动数据，同步调用）。
+ *
+ * 一键登录取号依赖运营商蜂窝网关，仅 hasActiveSim 判「有卡」并不足够——
+ * WiFi 抢占默认网络时同样取不到号、univerify 一样挂到 ~10s 超时。本 API 用于
+ * 补上这一层：`hasActiveSim() && hasCellularData()` 一起作为一键登录前置闸门。
+ *
+ * 权限：依赖 ohos.permission.GET_NETWORK_INFO（normal 级、system_grant，宿主在
+ * module.json5 声明即装即授予，无运行期弹窗、无 ACL）。不使用本 API 时宿主仍可零权限。
+ *
+ * @return true  —— 默认网络走蜂窝；或网络能力查询失败（fail-open 放行，详见 readme「失败语义」）
+ * @return false —— 明确检测到默认网络非蜂窝（如 WiFi 抢占），一键登录大概率取不到号
+ */
+export declare function hasCellularData(): boolean;
