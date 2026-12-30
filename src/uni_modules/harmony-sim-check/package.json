@@ -1,22 +1,23 @@
 {
   "id": "harmony-sim-check",
-  "displayName": "鸿蒙SIM插卡+蜂窝数据检测·一键登录前置判定",
-  "version": "1.1.0",
+  "displayName": "鸿蒙一键登录univerify挂死兜底：SIM插卡+蜂窝数据预检(零权限)",
+  "version": "1.2.0",
   "description": "鸿蒙Next一键登录前置判定：零权限查是否插卡，可选查蜂窝数据(仅需normal级权限)，无卡或WiFi抢占默认网络时秒切验证码，避免univerify挂死。",
   "keywords": [
-    "sim",
-    "鸿蒙",
-    "HarmonyOS",
     "一键登录",
     "univerify",
+    "鸿蒙",
+    "HarmonyOS",
+    "sim",
     "蜂窝",
-    "零权限"
+    "零权限",
+    "登录挂死"
   ],
   "repository": "https://github.com/xyytwz/harmony-sim-check",
   "engines": {
     "HBuilderX": "^4.31",
     "uni-app": "^4.31",
-    "uni-app-x": ""
+    "uni-app-x": "^4.61"
   },
   "dcloudext": {
     "type": "uts",
@@ -99,7 +100,7 @@
           "app": {
             "android": "-",
             "ios": "-",
-            "harmony": "-"
+            "harmony": "y"
           },
           "mp": {
             "weixin": "-"

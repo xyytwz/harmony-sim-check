@@ -24,12 +24,13 @@ HarmonyOS Next 上的 univerify 一键登录靠**运营商蜂窝网关**反查�
 | 项 | 要求 |
 |---|---|
 | HBuilderX / uni-app | ≥ 4.31 |
+| HBuilderX / uni-app x | ≥ 4.61（1.2.0 起支持，仅鸿蒙端） |
 | HarmonyOS API | ≥ 12（`compatibleSdkVersion` 为 `5.0.0(12)` 即可） |
-| 端 | 仅 `APP-HARMONY`（uni-app，非 uni-app x） |
+| 端 | 仅 `APP-HARMONY`（uni-app 与 uni-app x 通用） |
 
 ## 快速开始
 
-> ⚠️ **必读**：本插件只提供 `app-harmony` 端实现。前端 import **必须**用 `#ifdef APP-HARMONY` 条件编译包裹，否则在安卓 / iOS / H5 / 小程序端会在 import 阶段直接编译失败。
+> ⚠️ **必读**：本插件只提供 `app-harmony` 端实现。前端 import **必须**用 `#ifdef APP-HARMONY` 条件编译包裹，否则在安卓 / iOS / H5 / 小程序端会在 import 阶段直接编译失败。uni-app 与 uni-app x（≥ 4.61）工程接入方式相同，下方示例同样适用于 `.uvue` 页面的 `<script setup>`。
 
 ```vue
 <script setup>
@@ -137,6 +138,8 @@ doLogin();
 | WiFi + 移动数据同开，路由走 WiFi | WiFi | `false` | 未接入本判定前会挂 ~10s 超时，接入后立即分流 |
 
 即「有卡但 WiFi 抢占默认网络」时 `hasActiveSim` 仍为 `true`、`hasCellularData` 为 `false`，两者叠加才能拦住这类超时，这正是 1.1.0 补 `hasCellularData` 的动机。
+
+上述能力已于 uni-app x（HBuilderX 5.38 蒸汽模式）鸿蒙真机回归通过：`.uvue` 页面 `#ifdef APP-HARMONY` 包裹 import 后，两 API 同步返回与 uni-app 端行为一致，插件代码零改动兼容 uni-app x。
 
 ## 使用限制
 

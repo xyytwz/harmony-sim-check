@@ -1,3 +1,11 @@
+## 1.2.0
+
+- 声明支持 uni-app x 鸿蒙端（需 HBuilderX ≥ 4.61），已经 uni-app x 蒸汽模式工程鸿蒙真机回归通过；插件实现代码无改动，`hasActiveSim()` / `hasCellularData()` 在 uni-app x 的 `.uvue` 页面接入方式与 uni-app 一致，import 仍须用 `#ifdef APP-HARMONY` 包裹
+
+## 1.1.1
+
+- 插件功能无任何变更；优化插件标题，突出「一键登录 / univerify / 挂死」等问题关键词，便于遇到同类问题的开发者检索命中
+
 ## 1.1.0
 
 - 新增 `hasCellularData(): boolean`，同步检测默认网络承载是否为蜂窝数据（移动数据）
